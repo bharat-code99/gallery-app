@@ -1,122 +1,79 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import axios from "axios";
+import { useCallback, useEffect, useState } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [images, setImages] = useState([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [loading, setLoading] = useState(false);
+
+  const getData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`https://picsum.photos/v2/list?page=${page}&limit=${limit}`);
+      setImages(response.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, limit]);
+
+  useEffect(() => {
+    getData();
+  }, [page, limit]);
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      {loading && (
+        <div className="absolute bottom-0 right-0 w-screen h-screen bg-black/5 backdrop-blur-xs grid place-items-center z-10">
+          <div className="w-20 h-20 border-4 border-gray-300 border-t-blue-400 rounded-full animate-[spin_0.5s_linear_infinite]" />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+      )}
+      <div className="p-10 h-screen overflow-y-auto scrollbar-none">
+        <div className="flex justify-center gap-10 flex-wrap">
+          {images.map((image) => (
+            <a
+              href={image.url}
+              target="_"
+              key={image.id}
+              className="relative w-[300px] h-[250px] rounded-md overflow-hidden shadow-md hover:shadow-xl duration-200"
+            >
+              <img src={image.download_url} alt={image.id} className="w-full h-full object-cover" />
+              <div className="absolute left-0 bottom-0 w-full py-3 bg-white/50 backdrop-blur-xs text-center">
+                <p className="text-gray-800 font-medium">{image.author}</p>
+              </div>
+            </a>
+          ))}
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="text-center space-x-3 mt-10">
+          <button
+            onClick={() => {
+              setPage((prev) => Math.max(1, prev - 1));
+            }}
+            className="px-3 py-1.5 rounded-md bg-blue-400 border border-blue-500 text-white font-medium active:scale-95 cursor-pointer"
+          >
+            Prev
+          </button>
+          <select
+            className="p-2 outline-none rounded-md text-sm"
+            value={limit}
+            onChange={(e) => setLimit(e.target.value)}
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="40">40</option>
+            <option value="50">50</option>
+          </select>
+          <button
+            onClick={() => setPage((prev) => prev + 1)}
+            className="px-3 py-1.5 rounded-md bg-blue-400 border border-blue-500 text-white font-medium active:scale-95 cursor-pointer"
+          >
+            Next
+          </button>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </div>
     </>
-  )
+  );
 }
-
-export default App
